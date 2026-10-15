@@ -112,18 +112,28 @@ curl -s -X POST https://app.qotien.fr/api/fiscal/v1/mcp \
   -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"qotien_capacites","arguments":{}}}'
 
-# A paid call (barème, $0.05) returns HTTP 402 with x402 payment instructions until settled.
-# Agirc-Arrco pension: 750.07 points → 1079 €/year (confiance: fiable, sources attached)
+# A paid call (étude, $0.25) returns HTTP 402 with x402 payment instructions until settled.
 curl -s -X POST https://app.qotien.fr/api/fiscal/v1/mcp \
   -H 'content-type: application/json' \
   -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"retraite_pension_regime","arguments":{"code_regime":"agirc_arrco","points":750.07}}}'
+
+# Same call with a named trial key (evaluation, no payment): add the X-Qotien-Trial header.
+curl -s -X POST https://app.qotien.fr/api/fiscal/v1/mcp \
+  -H 'content-type: application/json' -H 'X-Qotien-Trial: <your-trial-key>' \
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"retraite_pension_regime","arguments":{"code_regime":"agirc_arrco","points":750.07}}}'
+# → Agirc-Arrco, 750.07 points × €1.4386 (2026 service value) = €1,079/year gross (€90/month);
+#   confiance: fiable · sources attached · referentiel v0.8.6 · millesime_fiscal 2026
 ```
 
 An x402-capable client (or the `x402-fetch` / `@x402/*` libraries) handles the 402 → sign → settle → retry loop automatically.
 
 ## Protocol
 
-MCP `2025-06-18`. Methods: `initialize`, `tools/list`, `tools/call`, `ping`. Transport: JSON-RPC 2.0 over HTTP POST; the endpoint also serves a keepalive SSE stream on GET (`Accept: text/event-stream`) for clients that open the server→client channel. Payment: x402 v2 (EIP-3009 `transferWithAuthorization`, USDC on Base).
+MCP `2025-06-18`. Methods: `initialize`, `tools/list`, `tools/call`, `ping`. Transport: JSON-RPC 2.0 over HTTP POST; the endpoint also serves a keepalive SSE stream on GET (`Accept: text/event-stream`) for clients that open the server→client channel. Payment: x402 v2 (EIP-3009 `transferWithAuthorization`, USDC on Base); verification and settlement go through the Coinbase CDP x402 facilitator (`api.cdp.coinbase.com`), called server-side by `app.qotien.fr`.
+
+## License
+
+Code in this repository: MIT (see `LICENSE`). Reference data returned by the API: CC BY 4.0 — cite “Qotien — qotien.fr”.
 
 ## Disclaimer
 
