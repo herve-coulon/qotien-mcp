@@ -23,7 +23,7 @@ Two rules the engine never breaks:
 - **A figure never travels alone** — every fact comes with its fiscal year, its legal sources, and a confidence level.
 - **A calculation, not a guess** — when a rule or input is missing, the tool returns `non_calculable` (an honest refusal), never an invented number and never an "average" rate.
 
-## Tools — 4 domains, 38 tools
+## Tools — 4 domains, 39 tools
 
 MCP tool names are prefixed by domain (`fiscal_*`, `retraite_*`, `simulateurs_*`, `referentiel_*`); the same capabilities are reachable over REST under their bare names (`tmi`, `per_gain`, …). Each tool's tier is shown as `[protocole]` (free) · `[barème]` · `[étude]` · `[optimiseur]` (see Pricing).
 
@@ -41,6 +41,7 @@ MCP tool names are prefixed by domain (`fiscal_*`, `retraite_*`, `simulateurs_*`
 - `fiscal_succession` `[étude]` — inheritance duties per child (art. 777) and estimated saving of an early donation
 - `fiscal_cdhr` `[étude]` — differential contribution on high incomes (20 % floor + décote)
 - `fiscal_per_gain` `[étude]` — **tax saved by a PER contribution: the total Δ (brackets + CEHR/CDHR), never "contribution × marginal rate"**
+- `fiscal_per_sortie` `[étude]` — PER at retirement: **net lump sum and net life annuity**, same engine as the Qotien study (deducted contributions at the household scale with the quotient rule; gains at 12.8 % + 18.6 %; annuity: pension rules on the deducted share, age-based taxable fraction on the rest, 18.6 % social levies on that fraction); stated assumptions, `non_calculable` (never billed) without the exit-year income
 - `fiscal_niches_plafond` `[étude]` — tax-reduction cap (art. 200-0 A) on *reductions*, with the excluded items handled (donations: 20 % limit on the total, Coluche €2,000 bracket outside it; JEI/JEIR: subscription ceilings by `situation`, 40 % rate for impact companies via `variante: "impact"`, shared €50,000 cap for 2024-2028 via `jei_reductions_anterieures`)
 - `fiscal_flat_tax_vs_bareme` `[étude]` — PFU vs progressive-scale comparison
 - `fiscal_jeanbrun` `[étude]` — Jeanbrun rental-investment depreciation (art. 31 I-1° i/j CGI); pass `loyers_annuels`, `charges_annuelles`, `interets_annuels` for the real saving (social levies only cut down to a zero net rental income, excess = global-income deficit capped at €10,700), otherwise a flagged theoretical maximum (`hypothese_economie`)
@@ -94,7 +95,7 @@ Settlement in **USDC on Base** (`eip155:8453`). Prices are per successful call; 
 |---|---|---|
 | `protocole` | **free** | `referentiel_versions`, `qotien_capacites` |
 | `barème` | **$0.05** | most `fiscal_*` rate/ceiling tools, `retraite_ps_pension`/`regimes`/`surcote_parentale`, `referentiel_valeur`/`recherche`, `simulateurs_girardin`/`rente_viagere` |
-| `étude` | **$0.25** | studies: `per_gain`, `ifi`, `cdhr`, `niches_plafond`, retirement pensions, SCPI/PE simulators… |
+| `étude` | **$0.25** | studies: `per_gain`, `per_sortie`, `ifi`, `cdhr`, `niches_plafond`, retirement pensions, SCPI/PE simulators… |
 | `optimiseur` | **$1.00** | `retraite_optimisation` |
 
 An unpaid call gets **HTTP 402** (x402 v2) on REST **and** MCP. On MCP the body carries both the x402 `accepts` field and a JSON-RPC `-32002` error; a client that cannot pay sees a transport error (the call did not run). **No anonymous free tier** — to evaluate before paying, request a named trial key (header `X-Qotien-Trial`, issued manually). A **euro-denominated commercial licence** exists for application use (classic invoicing) — **contact@qotien.fr**.
